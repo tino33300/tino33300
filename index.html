@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Calculateur de pénalité de retard</title>
+  <style>
+    :root {
+      font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      color: #1f2937;
+      background: #f3f4f6;
+    }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 1rem;
+    }
+    .card {
+      width: min(100%, 520px);
+      background: #ffffff;
+      border-radius: 16px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+      padding: 1.25rem;
+    }
+    h1 {
+      margin: 0 0 0.5rem;
+      font-size: 1.4rem;
+    }
+    p {
+      margin: 0 0 1rem;
+      color: #4b5563;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 0.75rem;
+    }
+    label {
+      display: grid;
+      gap: 0.35rem;
+      font-size: 0.95rem;
+      font-weight: 600;
+    }
+    input {
+      font-size: 1rem;
+      padding: 0.65rem 0.75rem;
+      border: 1px solid #d1d5db;
+      border-radius: 10px;
+    }
+    button {
+      margin-top: 0.5rem;
+      width: 100%;
+      border: none;
+      border-radius: 10px;
+      background: #2563eb;
+      color: white;
+      font-size: 1rem;
+      font-weight: 600;
+      padding: 0.75rem;
+      cursor: pointer;
+    }
+    button:hover { background: #1d4ed8; }
+    .result {
+      margin-top: 1rem;
+      border: 1px solid #dbeafe;
+      background: #eff6ff;
+      border-radius: 12px;
+      padding: 0.85rem;
+    }
+    .result strong {
+      display: block;
+      font-size: 1.1rem;
+      margin-top: 0.3rem;
+    }
+    .error { color: #b91c1c; font-size: 0.9rem; min-height: 1.1rem; }
+    .formula {
+      margin-top: 0.75rem;
+      font-size: 0.85rem;
+      color: #6b7280;
+    }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <h1>Calcul de pénalité de retard</h1>
+    <p>Calculez rapidement le montant de la pénalité à appliquer en fonction du retard.</p>
+
+    <form id="penalty-form" class="grid">
+      <label>
+        Montant de la facture (€)
+        <input id="amount" type="number" step="0.01" min="0" placeholder="Ex: 1250" required />
+      </label>
+
+      <label>
+        Taux annuel de pénalité (%)
+        <input id="rate" type="number" step="0.01" min="0" placeholder="Ex: 10.5" required />
+      </label>
+
+      <label>
+        Nombre de jours de retard
+        <input id="days" type="number" step="1" min="0" placeholder="Ex: 27" required />
+      </label>
+
+      <button type="submit">Calculer</button>
+      <div id="error" class="error" aria-live="polite"></div>
+    </form>
+
+    <section class="result" id="result" hidden>
+      Pénalité calculée :
+      <strong id="penalty-value">0,00 €</strong>
+      Montant total à payer :
+      <strong id="total-value">0,00 €</strong>
+      <div class="formula">Formule appliquée : montant × (taux/100) × (jours/365)</div>
+    </section>
+  </main>
+
+  <script>
+    const form = document.getElementById('penalty-form');
+    const amountInput = document.getElementById('amount');
+    const rateInput = document.getElementById('rate');
+    const daysInput = document.getElementById('days');
+    const errorText = document.getElementById('error');
+    const resultSection = document.getElementById('result');
+    const penaltyValue = document.getElementById('penalty-value');
+    const totalValue = document.getElementById('total-value');
+
+    const formatEuro = (value) => new Intl.NumberFormat('fr-FR', {
+      style: 'currency',
+      currency: 'EUR'
+    }).format(value);
+
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      errorText.textContent = '';
+
+      const amount = Number(amountInput.value);
+      const rate = Number(rateInput.value);
+      const days = Number(daysInput.value);
+
+      if ([amount, rate, days].some((x) => Number.isNaN(x) || x < 0)) {
+        resultSection.hidden = true;
+        errorText.textContent = 'Veuillez saisir des valeurs valides et positives.';
+        return;
+      }
+
+      const penalty = amount * (rate / 100) * (days / 365);
+      const total = amount + penalty;
+
+      penaltyValue.textContent = formatEuro(penalty);
+      totalValue.textContent = formatEuro(total);
+      resultSection.hidden = false;
+    });
+  </script>
+</body>
+</html>
