@@ -1,0 +1,9 @@
+{
+  "name": "calcul-penalite-retard",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Application web de calcul de pénalité de retard",
+  "scripts": {
+    "start": "node server.js"
+  }
+}
